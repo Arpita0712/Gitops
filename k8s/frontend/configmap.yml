@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: phoenix-frontend-config
+  namespace: phoenix-app
+data:
+  API_UPSTREAM: "backend:8080"

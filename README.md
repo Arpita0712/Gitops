@@ -10,6 +10,30 @@ Source code, tests and CI for **Project Phoenix**, the e-commerce platform DataQ
 
 The app can run locally with Docker Compose: Nginx serves the frontend, proxies API requests to Flask/Gunicorn, and the backend connects to PostgreSQL.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> F[nginx frontend]
+  F -->|/api| A[Flask API]
+  A --> D[(PostgreSQL)]
+  G[Git repository] --> C[Argo CD]
+  C -->|syncs k8s/| K[Kubernetes: phoenix-app namespace]
+```
+
+## Deploy to Kubernetes
+
+You need a cluster with Argo CD installed. The database credentials are not stored in the manifests, so create the Secret first:
+
+```bash
+kubectl create namespace phoenix-app
+kubectl -n phoenix-app create secret generic phoenix-db-credentials \
+  --from-literal=POSTGRES_DB=phoenix \
+  --from-literal=POSTGRES_USER=phoenix \
+  --from-literal=POSTGRES_PASSWORD='<choose-a-password>'
+kubectl apply -f argocd/application.yaml
+```
+
 ## Run locally
 
 ```bash
@@ -26,7 +50,7 @@ From the project root:
 docker compose up --build
 ```
 
-Compose reads the local PostgreSQL settings from `.env` in the project root. That file is ignored by Git; keep it for local development and don't commit it.
+Copy `.env.example` to `.env` and set a password. Compose reads the local PostgreSQL settings from `.env` in the project root. That file is ignored by Git; keep it for local development and don't commit it.
 
 Open <http://localhost:8080>. Compose connects the services on its private network:
 

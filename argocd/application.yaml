@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/Arpita0712/Gitops.git
     targetRevision: main
-    path: phoenix-app/k8s
+    path: k8s
   destination:
     server: https://kubernetes.default.svc
     namespace: phoenix-app
